@@ -9,6 +9,7 @@ import './editor.js';
 import './menu-charger.js';
 import './menu-climate.js';
 import './menu-controls.js';
+import './menu-location.js';
 import './colour-picker.js';
 import './model-picker.js';
 
@@ -94,6 +95,8 @@ class TeslaCard extends LitElement {
     this._cardSize        = 'medium';
     this._tyreUnit        = 'psi';
     this._baseConfig      = null;
+    this._landingHeight   = null;
+    this._resizeObserver  = null;
     this._combinedAvail   = {};   // { 'nf+nr': true/false, 'ff+fr': true/false, 'oc_nf+nr': ..., 'all': ..., 'oc_all': ... }
     this._onchargeAvail   = false; // whether oncharge-base.png exists for current colour
     this._cableAvail      = false; // whether oncharge-cable-overlay.png exists
@@ -101,6 +104,7 @@ class TeslaCard extends LitElement {
     this._toggleCharger       = () => this._toggle('charger');
     this._toggleClimate       = () => this._toggle('climate');
     this._toggleControls      = () => this._toggle('controls');
+    this._toggleLocation      = () => this._toggle('location');
     this._handleCloseMenu     = () => { this._menu = null; };
     this._handleColourChanged = (e) => this._onColourChanged(e);
     this._handleModelChanged  = (e) => this._onModelChanged(e);
@@ -200,6 +204,30 @@ class TeslaCard extends LitElement {
     this._restoreLayout();
     this._restoreSize();
     this._restoreTyreUnit();
+    this._setupResizeObserver();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._resizeObserver?.disconnect();
+    this._resizeObserver = null;
+  }
+
+  firstUpdated() {
+    this._setupResizeObserver();
+  }
+
+  _setupResizeObserver() {
+    if (typeof ResizeObserver === 'undefined') return;
+    const card = this.shadowRoot?.querySelector('ha-card');
+    if (!card) return;
+    this._resizeObserver?.disconnect();
+    this._resizeObserver = new ResizeObserver(() => {
+      if (!this._menu && card.offsetHeight > 0) {
+        this._landingHeight = card.offsetHeight;
+      }
+    });
+    this._resizeObserver.observe(card);
   }
 
   // ── Colour ──
@@ -503,6 +531,12 @@ class TeslaCard extends LitElement {
   // ─── Menu toggle ───────────────────────────────────────────────────────────
 
   _toggle(m) {
+    if (!this._menu && m) {
+      const card = this.shadowRoot?.querySelector('ha-card');
+      if (card && card.offsetHeight > 0) {
+        this._landingHeight = card.offsetHeight;
+      }
+    }
     this._menu = this._menu === m ? null : m;
   }
 
@@ -731,9 +765,10 @@ class TeslaCard extends LitElement {
     const availColours = getVariantColours(this.config.car_model, this.config.car_variant);
     const isLandscape = this._layout === 'landscape';
     const sizeClass   = this._cardSize !== 'medium' ? `size-${this._cardSize}` : '';
+    const lockedStyle = menu && this._landingHeight ? `height:${this._landingHeight}px` : '';
 
     return html`
-      <ha-card class="${isLandscape ? 'landscape' : ''} ${sizeClass}">
+      <ha-card class="${isLandscape ? 'landscape' : ''} ${sizeClass}" style="${lockedStyle}">
 
         <!-- ── Header (hidden when a submenu is open) ─────── -->
         ${!menu ? html`
@@ -848,14 +883,15 @@ class TeslaCard extends LitElement {
                 <span class="icon nav-chevron">${unsafeHTML(ICONS['chevron-right'])}</span>
               </button>
               ${hasLocation ? html`
-              <div class="nav-row nav-row-static">
+              <button class="nav-row"
+                @click=${this._toggleLocation}>
                 <span class="icon nav-icon">${unsafeHTML(ICONS.location)}</span>
                 <div class="nav-text">
                   <span class="nav-label">Location</span>
                   <span class="nav-sublabel">${isDriving && navSub ? navSub : locationLabel}</span>
                 </div>
                 <span class="icon nav-chevron">${unsafeHTML(ICONS['chevron-right'])}</span>
-              </div>` : ''}
+              </button>` : ''}
               <button class="nav-row"
                 @click=${this._toggleCharger}>
                 <span class="icon nav-icon">${unsafeHTML(ICONS['charge-bolt'])}</span>
@@ -898,6 +934,14 @@ class TeslaCard extends LitElement {
             .tyreUnit=${this._tyreUnit}
             @close-menu=${this._handleCloseMenu}>
           </tesla-menu-controls>` : ''}
+
+        ${menu === 'location' ? html`
+          <tesla-menu-location
+            .hass=${this.hass}
+            .config=${this.config}
+            .layout=${this._layout}
+            @close-menu=${this._handleCloseMenu}>
+          </tesla-menu-location>` : ''}
 
         <!-- ── Settings: main menu ─────────────────────────── -->
         ${this._settingsView === 'main' ? html`

@@ -205,7 +205,8 @@
             {
               "id": "silver_metallic",
               "name": "Silver Metallic",
-              "swatch": "#c0c0c0"
+              "swatch": "#c0c0c0",
+              "hasImages": true
             }
           ]
         },

@@ -50,7 +50,8 @@ export const sharedStyles = css`
 
   .controls-menu,
   .climate-menu,
-  .charger-menu {
+  .charger-menu,
+  .location-menu {
     animation: panelSlideUp 0.25s ease-out both;
   }
 
@@ -118,6 +119,8 @@ export const chargerStyles = css`
   .charger-menu {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
     padding: 0;
   }
 
@@ -232,7 +235,8 @@ export const chargerStyles = css`
   .chg-port-btn {
     display: block;
     width: 100%;
-    padding: 16px;
+    margin-top: auto;
+    padding: 18px 16px 24px;
     background: transparent;
     border: none;
     color: rgba(255,255,255,0.45);
@@ -255,20 +259,22 @@ export const climateStyles = css`
   .climate-menu {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
     padding: 0;
   }
 
   /* ── Car area — outer clips, inner sizes to image ─────────── */
   .clim-car-area {
     background: #161719;
-    height: 500px;
+    flex: 1;
+    min-height: 160px;
     position: relative;
     overflow: hidden;
-    transition: height 0.35s ease;
   }
 
   .clim-car-area.clim-car-collapsed {
-    height: 260px;
+    min-height: 140px;
   }
 
   /* Inner wrapper takes the image's natural size; seats are
@@ -392,6 +398,9 @@ export const climateStyles = css`
     margin-top: -16px;
     position: relative;
     z-index: 1;
+    flex-shrink: 0;
+    max-height: 75%;
+    overflow-y: auto;
     padding-bottom: 4px;
   }
 
@@ -698,12 +707,13 @@ export const climateStyles = css`
     position: relative;
   }
 
-  /* Right panel: no scrollbar, content flows naturally */
+  /* Right panel: scrolls if taller than locked card height */
   .landscape .clim-sheet {
     flex: 1;
     margin-top: 0;
     border-radius: 0;
-    overflow: visible;
+    max-height: 100%;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -785,6 +795,8 @@ export const controlsStyles = css`
   .controls-menu {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
     padding: 0;
   }
 
@@ -792,7 +804,8 @@ export const controlsStyles = css`
   .ctrl-car-area {
     position: relative;
     background: #161719;
-    height: 400px;
+    flex: 1;
+    min-height: 220px;
     width: 100%;
     overflow: hidden;
   }
@@ -816,7 +829,8 @@ export const controlsStyles = css`
     justify-content: center;
     background: transparent;
     border: none;
-    color: rgba(255,255,255,0.75);
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0px 1px 6px #000000ad;
     font-family: inherit;
     font-size: 1.1em;
     font-weight: 400;
@@ -843,15 +857,17 @@ export const controlsStyles = css`
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    color: rgba(255,255,255,0.48);
+    color: rgba(255,255,255,0.65);
+    text-shadow: 0px 1px 6px #000000ad;
     padding: 10px;
   }
 
-  .ctrl-lock:hover { color: rgba(255,255,255,0.8); }
+  .ctrl-lock:hover { color: rgba(255,255,255,0.9); }
 
   .ctrl-lock .icon {
     width: 24px;
     height: 24px;
+    filter: drop-shadow(0px 1px 6px #000000ad);
   }
 
   /* Trunk: rear deck */
@@ -979,7 +995,7 @@ export const controlsStyles = css`
     flex: 0 0 55%;
     max-width: 55%;
     height: auto;
-    min-height: 340px;
+    min-height: 0;
   }
 
   /* Action bar: right column, vertically centred */
@@ -1016,17 +1032,61 @@ export const controlsStyles = css`
 
 `;
 
+// ── Location panel styles ───────────────────────────────────────────────────
+
+export const locationStyles = css`
+  .location-menu {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .loc-map-area {
+    position: relative;
+    flex: 1;
+    min-height: 240px;
+    width: 100%;
+    background: #161719;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .loc-map-area > * {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    --ha-card-border-radius: 0;
+    --ha-card-border-width: 0;
+    --ha-card-box-shadow: none;
+  }
+`;
+
 // ── Main card styles (header, car image, quick actions, nav rows, etc.) ─────
 
 export const cardStyles = css`
   ha-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     background: var(--ha-card-background, #161719);
     color: #ffffff;
     overflow: hidden;
     position: relative;
     border-radius: 12px;
     padding: 0;
+  }
+
+  ha-card > tesla-menu-charger,
+  ha-card > tesla-menu-climate,
+  ha-card > tesla-menu-controls,
+  ha-card > tesla-menu-location {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   /* ── Staggered panel transitions ─────────────────────────── */
